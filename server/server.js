@@ -10,7 +10,7 @@ import fs from "fs";
 dotenv.config();
 
 // 🔍 DEBUG (temporary — baad me remove kar dena)
-console.log("👉 MONGO_URI =", process.env.MONGO_URI);
+console.log("MongoDB URI loaded");
 
 // 🔥 Connect DB AFTER env load
 connectDB();
