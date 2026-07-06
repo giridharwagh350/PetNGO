@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import axios from "axios";
 
-const API_URL = "http://localhost:5000";
+// const API_URL = "http://localhost:5000";
 
 function Pets() {
   const [pets, setPets] = useState([]);
@@ -14,7 +14,7 @@ function Pets() {
       setError("");
       setLoading(true);
 
-      const res = await axios.get(`${API_URL}/api/pets`);
+      const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/pets`);
 
       // ✅ fix response
       setPets(res.data.pets || []);

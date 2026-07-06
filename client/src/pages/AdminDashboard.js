@@ -16,7 +16,7 @@ function AdminDashboard() {
   // ================= FETCH PETS =================
   const fetchPets = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/api/pets");
+      const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/pets`);
       setPets(res.data);
     } catch (err) {
       console.error("FETCH PET ERROR:", err);
