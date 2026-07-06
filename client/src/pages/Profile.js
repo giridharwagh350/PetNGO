@@ -25,7 +25,7 @@ function Profile() {
   const fetchProfile = async () => {
     try {
       const res = await axios.get(
-        "http://localhost:5000/api/auth/profile",
+        '${process.env.REACT_APP_API_URL}/api/auth/profile',
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -43,7 +43,7 @@ function Profile() {
   const fetchMyPets = async () => {
     try {
       const res = await axios.get(
-        "http://localhost:5000/api/pets/my",
+        '${process.env.REACT_APP_API_URL}/api/pets/my',
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -62,7 +62,7 @@ function Profile() {
   const fetchMyAdoptions = async () => {
     try {
       const res = await axios.get(
-        "http://localhost:5000/api/adoptions/my",
+        '${process.env.REACT_APP_API_URL}/api/adoptions/my',
         {
           headers: {
             Authorization: `Bearer ${token}`,

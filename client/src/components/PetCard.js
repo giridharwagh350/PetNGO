@@ -2,7 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
-const API_URL = "http://localhost:5000";
+// const API_URL = "http://localhost:5000";
 
 function PetCard({ pet }) {
   const getImage = () => {
@@ -24,7 +24,7 @@ function PetCard({ pet }) {
       }
 
       await axios.post(
-        "http://localhost:5000/api/adoptions",
+        '${process.env.REACT_APP_API_URL}/api/adoptions',
         {
           petId: pet._id,
           name: "User",
