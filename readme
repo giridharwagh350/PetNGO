@@ -1,0 +1,225 @@
+I checked your project structure and the uploaded project guide. Your structure is correct and it matches the recommended MERN organization (`client/`, `server/`, `.github/workflows`) described in the project document. 
+
+For your **Pet NGO MERN project**, I recommend **one GitHub Actions workflow** that:
+
+* ✅ Installs frontend dependencies
+* ✅ Builds the React app
+* ✅ Installs backend dependencies
+* ✅ Starts the backend syntax/build check
+* ✅ (Optional) Triggers deployment
+
+---
+
+## Folder Structure
+
+```
+Group2_Pet_NGO
+│
+├── .github
+│   └── workflows
+│       └── petngo-cicd.yml
+│
+├── client
+│   ├── package.json
+│   └── src
+│
+├── server
+│   ├── package.json
+│   ├── server.js
+│   └── ...
+│
+└── README.md
+```
+
+---
+
+# petngo-cicd.yml
+
+```yaml
+name: Pet NGO CI/CD
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+jobs:
+
+  build-client:
+
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: client
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Client Packages
+        run: npm install
+
+      - name: Build React App
+        run: npm run build
+
+  build-server:
+
+    needs: build-client
+
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: server
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Server Packages
+        run: npm install
+
+      - name: Check Server
+        run: node --check server.js
+
+  deploy:
+
+    needs:
+      - build-client
+      - build-server
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Trigger Render Backend Deploy
+        run: |
+          curl -X POST ${{ secrets.RENDER_BACKEND_DEPLOY_HOOK }}
+
+      - name: Trigger Render Frontend Deploy
+        run: |
+          curl -X POST ${{ secrets.RENDER_FRONTEND_DEPLOY_HOOK }}
+```
+
+---
+
+# GitHub Secrets
+
+Go to
+
+```
+Repository
+↓
+Settings
+↓
+Secrets and Variables
+↓
+Actions
+```
+
+Create these secrets:
+
+```
+RENDER_BACKEND_DEPLOY_HOOK
+```
+
+Paste the backend Render Deploy Hook URL.
+
+Create another:
+
+```
+RENDER_FRONTEND_DEPLOY_HOOK
+```
+
+Paste the frontend Render Deploy Hook URL.
+
+---
+
+# Workflow
+
+```
+git push
+        │
+        ▼
+GitHub Actions
+        │
+        ▼
+Build Client
+        │
+        ▼
+Build Server
+        │
+        ▼
+Success
+        │
+        ▼
+Deploy Backend
+        │
+        ▼
+Deploy Frontend
+```
+
+---
+
+# Professional Workflow (Recommended)
+
+As you gain experience, you can split it into three workflows:
+
+```
+.github/workflows/
+
+build.yml
+
+test.yml
+
+deploy.yml
+```
+
+Flow:
+
+```
+Developer
+     │
+     ▼
+git push
+     │
+     ▼
+Build
+     │
+     ▼
+Tests
+     │
+     ▼
+Deploy Backend
+     │
+     ▼
+Deploy Frontend
+```
+
+This is the pattern you'll commonly see in companies.
+
+## One important suggestion
+
+Since you're planning to deploy **both frontend and backend on Render**, I recommend first creating **two separate Render services**:
+
+1. **Pet NGO Backend** (Node.js Web Service)
+2. **Pet NGO Frontend** (Static Site)
+
+Once both services exist, you'll get two deploy hook URLs. Then the workflow above will automatically deploy **both applications** every time you push to `main`.
+
+I can also help you configure the React frontend and Express backend for Render (build commands, start commands, environment variables, and API URLs) so the deployment works smoothly end to end.

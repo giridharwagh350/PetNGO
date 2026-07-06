@@ -6,12 +6,13 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 
-import adoptionRoutes from "./routes/adoptionRoutes.js";
-import authRoutes from "./routes/authRoutes.js";
-import petRoutes from "./routes/petRoutes.js";
-import donationRoutes from "./routes/donationRoutes.js";
-
+// 🔥 Load env FIRST
 dotenv.config();
+
+// 🔍 DEBUG (temporary — baad me remove kar dena)
+console.log("👉 MONGO_URI =", process.env.MONGO_URI);
+
+// 🔥 Connect DB AFTER env load
 connectDB();
 
 const app = express();
@@ -21,7 +22,7 @@ const app = express();
 // ✅ JSON parser
 app.use(express.json());
 
-// ✅ CORS FIX (more flexible)
+// ✅ CORS
 app.use(
   cors({
     origin: "http://localhost:3000",
@@ -52,15 +53,17 @@ export const upload = multer({ storage });
 
 // ================= ROUTES =================
 
-// 🔥 API routes
+import adoptionRoutes from "./routes/adoptionRoutes.js";
+import authRoutes from "./routes/authRoutes.js";
+import petRoutes from "./routes/petRoutes.js";
+import donationRoutes from "./routes/donationRoutes.js";
+
 app.use("/api/auth", authRoutes);
 app.use("/api/pets", petRoutes);
 app.use("/api/adoptions", adoptionRoutes);
 app.use("/api/donations", donationRoutes);
 
 // ================= STATIC =================
-
-// ✅ serve uploaded images
 app.use("/uploads", express.static("uploads"));
 
 // ================= TEST =================
@@ -68,12 +71,11 @@ app.get("/", (req, res) => {
   res.send("Pet NGO API Running 🚀");
 });
 
-// ================= 404 HANDLER =================
+// ================= ERROR HANDLING =================
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found ❌" });
 });
 
-// ================= ERROR HANDLER =================
 app.use((err, req, res, next) => {
   console.error("SERVER ERROR:", err);
   res.status(500).json({ message: "Something went wrong ❌" });

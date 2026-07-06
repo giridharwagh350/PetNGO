@@ -8,33 +8,33 @@ function Navbar() {
 
   // ✅ Sync user from localStorage + listen for login/logout
   useEffect(() => {
-  const updateUser = () => {
-    const storedUser = localStorage.getItem("user");
+    const updateUser = () => {
+      const storedUser = localStorage.getItem("user");
 
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
-    } else {
-      setUser(null);
-    }
-  };
+      if (storedUser) {
+        setUser(JSON.parse(storedUser));
+      } else {
+        setUser(null);
+      }
+    };
 
-  const token = localStorage.getItem("token");
+    const token = localStorage.getItem("token");
 
-if (token && !user) {
-  const storedUser = localStorage.getItem("user");
-  if (storedUser) {
-    setUser(JSON.parse(storedUser));
-  }
-};
+    if (token && !user) {
+      const storedUser = localStorage.getItem("user");
+      if (storedUser) {
+        setUser(JSON.parse(storedUser));
+      }
+    };
 
-  updateUser(); // ✅ run on page load
+    updateUser(); // ✅ run on page load
 
-  window.addEventListener("authChanged", updateUser);
+    window.addEventListener("authChanged", updateUser);
 
-  return () => {
-    window.removeEventListener("authChanged", updateUser);
-  };
-}, []);
+    return () => {
+      window.removeEventListener("authChanged", updateUser);
+    };
+  }, []);
 
   // ✅ Logout function
   const handleLogout = () => {
@@ -69,6 +69,10 @@ if (token && !user) {
               Map 🗺️
             </Link>
 
+            <Link to="/userdashboard" className="hover:text-blue-600 font-medium">
+              Dashboard
+            </Link>
+
             <Link to="/add-pet" className="hover:text-blue-600 font-medium">
               Add Pet
             </Link>
@@ -83,48 +87,57 @@ if (token && !user) {
               </button>
 
               {open && (
-  <div className="absolute right-0 mt-3 w-64 bg-white/80 backdrop-blur-xl rounded-2xl shadow-2xl p-4 border border-gray-200">
+                <div className="absolute right-0 mt-3 w-64 bg-white/80 backdrop-blur-xl rounded-2xl shadow-2xl p-4 border border-gray-200">
 
-    {/* USER INFO */}
-    <div className="flex items-center gap-3">
+                  {/* USER INFO */}
+                  <div className="flex items-center gap-3">
 
-      {/* Avatar */}
-      <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold">
-        {user.name?.charAt(0)}
-      </div>
+                    {/* Avatar */}
+                    <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold">
+                      {user.name?.charAt(0)}
+                    </div>
 
-      <div>
-        <p className="font-semibold text-gray-800">
-          {user.name}
-        </p>
-        <p className="text-xs text-gray-500">
-          {user.email}
-        </p>
-      </div>
-    </div>
+                    <div>
+                      <p className="font-semibold text-gray-800">
+                        {user.name}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {user.email}
+                      </p>
+                    </div>
+                  </div>
 
-    <hr className="my-3" />
+                  <hr className="my-3" />
 
-    {/* MENU ITEMS */}
-    <div className="flex flex-col gap-2">
+                  {/* MENU ITEMS */}
+                  <div className="flex flex-col gap-2">
 
-      <Link
-        to="/profile"
-        className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-blue-50 transition"
-      >
-        👤 <span>View Profile</span>
-      </Link>
+                    <Link
+                      to="/profile"
+                      className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-blue-50 transition"
+                    >
+                      👤 <span>View Profile</span>
+                    </Link>
 
-      <button
-        onClick={handleLogout}
-        className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-red-50 text-red-500 transition"
-      >
-        🚪 <span>Logout</span>
-      </button>
+                    {user?.role === 'admin' && (
+                      <Link
+                        to="/admindashboard"
+                        className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-blue-50 transition"
+                      >
+                        🛠️ <span>Admin Dashboard</span>
+                      </Link>
+                    )}
 
-    </div>
-  </div>
-)}
+                    <button
+                      onClick={handleLogout}
+                      className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-red-50 text-red-500 transition"
+                    >
+                      🚪 <span>Logout</span>
+                    </button>
+
+                  </div>
+                </div>
+              )}
             </div>
           </>
         ) : (

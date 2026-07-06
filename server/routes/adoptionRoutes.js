@@ -11,7 +11,6 @@ import {
 const router = express.Router();
 
 // ================= DEBUG MIDDLEWARE (TEMP) =================
-// 🔥 यह check करेगा request आ भी रही है या नहीं
 router.use((req, res, next) => {
   console.log(`ADOPTION ROUTE HIT: ${req.method} ${req.originalUrl}`);
   next();

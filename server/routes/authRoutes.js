@@ -72,13 +72,13 @@ router.post("/login", async (req, res) => {
     }
 
     const token = jwt.sign(
-  {
-    userId: user._id, // 🔥 MUST be userId
-    role: user.role
-  },
-  process.env.JWT_SECRET,
-  { expiresIn: "7d" }
-);
+      {
+        userId: user._id, // 🔥 MUST be userId
+        role: user.role
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
 
     res.json({
       message: "Login successful ✅",

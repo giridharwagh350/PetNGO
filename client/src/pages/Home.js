@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import PetCard from "../components/PetCard";
+import HomeDashboard from "../components/HomeDashboard";
 import img from "../image/homepage.png";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -10,34 +11,42 @@ function Home() {
   const [pets, setPets] = useState([]);
   const [showAll, setShowAll] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const navigate = useNavigate();
 
-  // ================= FETCH =================
-  const fetchPets = async () => {
+  // ================= FETCH (FIXED) =================
+  const fetchPets = useCallback(async () => {
     try {
+      setError("");
       const res = await axios.get(`${API_URL}/api/pets`);
-      setPets(res.data || []);
+
+      console.log("API DATA 👉", res.data); // ✅ FIXED
+
+      setPets(res.data || []); // ✅ FIXED HERE
+
     } catch (err) {
       console.error("Fetch Error:", err);
+      setError("Failed to load pets ❌");
+      setPets([]);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   // ================= INITIAL LOAD =================
   useEffect(() => {
     fetchPets();
-  }, []);
+  }, [fetchPets]);
 
-  // ================= AUTO REFRESH (🔥 IMPORTANT) =================
+  // ================= AUTO REFRESH =================
   useEffect(() => {
     const interval = setInterval(() => {
-      fetchPets(); // refresh every 5 sec
+      fetchPets();
     }, 5000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [fetchPets]);
 
   // ================= IMAGE FIX =================
   const getImageUrl = (image) => {
@@ -50,18 +59,26 @@ function Home() {
     return `${API_URL}/${cleanPath}`;
   };
 
-  // ================= SAFE FILTER =================
+  // ================= FILTER =================
   const validPets = pets.filter(
     (pet) =>
       pet &&
       pet.name &&
-      pet.status === "Available"
+      pet.status &&
+      pet.status.toLowerCase() === "available"
   );
+
+  const adoptedCount = pets.filter(
+    (pet) =>
+      pet &&
+      pet.status &&
+      pet.status.toLowerCase() === "adopted"
+  ).length;
 
   return (
     <div className="bg-gray-100 min-h-screen">
 
-      {/* ================= HERO ================= */}
+      {/* HERO */}
       <div className="relative h-[85vh] flex items-center">
 
         <img
@@ -89,7 +106,7 @@ function Home() {
             Start Exploring →
           </button>
 
-          {/* ================= STATS ================= */}
+          {/* STATS */}
           <div className="mt-10 bg-white/40 backdrop-blur-lg p-6 rounded-xl shadow-lg flex gap-8">
 
             <div>
@@ -99,7 +116,7 @@ function Home() {
 
             <div>
               <p className="text-xl font-bold text-green-600">
-                {pets.filter(p => p.status === "Adopted").length}
+                {adoptedCount}
               </p>
               <p className="text-sm text-gray-600">Adopted</p>
             </div>
@@ -114,7 +131,12 @@ function Home() {
         </div>
       </div>
 
-      {/* ================= PET SECTION ================= */}
+      {/* DASHBOARD */}
+      <div className="px-10 py-8">
+        <HomeDashboard />
+      </div>
+
+      {/* PET SECTION */}
       <div className="px-10 py-16">
 
         <div className="flex justify-between items-center mb-8">
@@ -130,9 +152,10 @@ function Home() {
           </button>
         </div>
 
-        {/* ================= STATES ================= */}
         {loading ? (
           <p className="text-center text-gray-500">Loading pets...</p>
+        ) : error ? (
+          <p className="text-center text-red-500">{error}</p>
         ) : validPets.length === 0 ? (
           <p className="text-center text-gray-500">
             No pets available 😢
@@ -145,7 +168,7 @@ function Home() {
                 key={pet._id}
                 pet={{
                   ...pet,
-                  image: getImageUrl(pet.image)
+                  image: getImageUrl(pet.image),
                 }}
               />
             ))}

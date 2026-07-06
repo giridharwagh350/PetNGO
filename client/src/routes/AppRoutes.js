@@ -18,7 +18,7 @@ function AppRoutes() {
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
-      <Route path="/dashboard" element={<UserDashboard />} />
+      <Route path="/userdashboard" element={<UserDashboard />} />
       <Route path="/admindashboard" element={<AdminDashboard />} />
       <Route path="/pet/:id" element={<PetDetails />} />
       <Route path="/map" element={<MapPage />} />
